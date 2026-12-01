@@ -137,6 +137,8 @@
         .metric { padding:14px; border:1px solid var(--line); border-radius:14px; background:var(--surface-soft); text-align:center; }
         .metric-label { color:var(--muted); font-size:13px; }
         .metric-value { margin-top:6px; color:var(--accent-2); font-size:21px; font-weight:800; overflow-wrap:anywhere; }
+        .progress-metric { grid-column:1 / -1; }
+        #rankProgress { font-size:24px; }
         .notice { color:var(--muted); font-size:13px; line-height:1.7; }
         .error { margin-top:12px; color:#ff9caa; font-size:14px; }
         .primary { background:linear-gradient(105deg,#7565ec,#9a72ed); }
@@ -379,7 +381,7 @@
                 <div class="metric"><div class="metric-label">ランクアップ回数</div><div class="metric-value" id="rankUps">—</div></div>
                 <div class="metric"><div class="metric-label">周回数</div><div class="metric-value" id="rankRuns">—</div></div>
                 <div class="metric"><div class="metric-label">残りスタミナ</div><div class="metric-value" id="remainingStamina">—</div></div>
-                <div class="metric"><div class="metric-label">次ランクまでの進捗</div><div class="metric-value" id="rankProgress">—</div></div>
+                <div class="metric progress-metric"><div class="metric-label">次ランクまでの進捗</div><div class="metric-value" id="rankProgress">—</div></div>
             </div>
             <p class="notice" id="rankBoundary"></p>
             <p class="notice">このデータは「ぱずかる」のCSVを参考にしています。今現在ランク2950より先は無い為、上限を超えてしまった場合、計算は停止します。</p>
