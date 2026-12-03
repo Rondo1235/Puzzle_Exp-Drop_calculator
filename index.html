@@ -362,8 +362,8 @@
             
             <div class="field-grid">
                 <div><label for="baseDrop">基礎ドロップ率（%）</label><input id="baseDrop" type="number" min="0" max="100" step="0.1" value="15"></div>
-                <div><label for="leaderDrop">リーダーのドロップ倍率</label><input id="leaderDrop" type="number" min="1" max="3" step="0.1" value="1.0" aria-label="リーダーのドロップ倍率"></div>
-                <div><label for="helperDrop">助っ人のドロップ倍率</label><input id="helperDrop" type="number" min="1" max="3" step="0.1" value="1.0" aria-label="助っ人のドロップ倍率"></div>
+                <div><label for="leaderDrop">リーダーのドロップ倍率</label><select id="leaderDrop" aria-label="リーダーのドロップ倍率"></select></div>
+                <div><label for="helperDrop">助っ人のドロップ倍率</label><select id="helperDrop" aria-label="助っ人のドロップ倍率"></select></div>
                 <div><label for="dungeonBonus">ダンジョンボーナス数</label><input id="dungeonBonus" type="number" min="0" step="1" value="0"></div>
             </div>
 <div class="result-box"><div class="result-title">計算後のドロップ率</div><div class="result" id="dropResult">15%</div><div class="info" id="dropMultiplierDetail"></div><div class="info" id="dropDetail"></div></div>
@@ -435,6 +435,8 @@
 
         createMultiplierOptions("leader");
         createMultiplierOptions("friend");
+        createMultiplierOptions("leaderDrop");
+        createMultiplierOptions("helperDrop");
 
 
         // 経験値を日本語表記に変換
