@@ -5,7 +5,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>パズドラ計算機</title>
+    <title>Puzzle Calculator</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#222222">
@@ -148,11 +150,12 @@
 
 <body>
     <main class="container">
-        <h1>Puzzle Exp&amp;Drop<br>Calculator</h1>
+        <h1>Puzzle<br>Calculator</h1>
         <div class="tabs" role="tablist" aria-label="計算機の切り替え">
             <button type="button" role="tab" id="expTab" aria-controls="expPanel" aria-selected="true" tabindex="0">経験値</button>
             <button type="button" role="tab" id="dropTab" aria-controls="dropPanel" aria-selected="false" tabindex="-1">ドロップ率</button>
             <button type="button" role="tab" id="rankTab" aria-controls="rankPanel" aria-selected="false" tabindex="-1">ランク上げ</button>
+            <button type="button" role="tab" id="damageTab" aria-controls="damagePanel" aria-selected="false" tabindex="-1">ダメージ計算</button>
         </div>
         <section class="panel tool-panel" id="expPanel" role="tabpanel" aria-labelledby="expTab">
 <h2>基本設定</h2>
@@ -386,7 +389,27 @@
             <p class="notice" id="rankBoundary"></p>
             <p class="notice">このデータは「ぱずかる」のCSVを参考にしています。今現在ランク2950より先は無い為、上限を超えてしまった場合、計算は停止します。</p>
         </section>
-    </main>
+            <section class="panel" id="damagePanel" role="tabpanel" aria-labelledby="damageTab" hidden>
+            <h2>敵ダメージ計算</h2>
+            <label for="damageMode">計算モード</label>
+            <select id="damageMode">
+                <option value="forward">受けるダメージを計算</option>
+                <option value="reverse">敵のダメージを逆算</option>
+            </select>
+            <div class="field-grid">
+                <div id="forwardDamageField"><label for="enemyDamage">敵の攻撃ダメージ</label><input id="enemyDamage" type="number" min="0" step="1" value="0"></div>
+                <div id="reverseDamageField" hidden><label for="receivedDamage">最終的に受けたダメージ</label><input id="receivedDamage" type="number" min="0" step="1" value="0"></div>
+                <div><label for="leaderReduction">リーダー軽減率（%）</label><input id="leaderReduction" type="number" min="0" max="100" step="1" value="0"></div>
+                <div><label for="friendReduction">フレンド軽減率（%）</label><input id="friendReduction" type="number" min="0" max="100" step="1" value="0"></div>
+                <div><label for="skillReduction">スキル軽減率（%）</label><input id="skillReduction" type="number" min="0" max="100" step="1" value="0"></div>
+            </div>
+
+            <div class="error" id="damageError" role="alert"></div>
+            <div class="result-box" aria-live="polite">
+                <div class="result-title" id="damageResultTitle">受けるダメージ</div>
+                <div class="result" id="damageResult">0</div>
+            </div>
+        </section></main>
 <script>
 
         // リーダー・フレンド倍率を作成
@@ -743,6 +766,31 @@ for (const id of ['normalExp','collab','dumbo','runMinutes','runSeconds']) {
         }
         calculateAll(); calculateDrop();
     
+        function calculateDamage() {
+            const reverse = document.getElementById('damageMode').value === 'reverse';
+            const source = inputNumber(reverse ? 'receivedDamage' : 'enemyDamage');
+            const leader = inputNumber('leaderReduction'), friend = inputNumber('friendReduction'), skill = inputNumber('skillReduction');
+            const error = document.getElementById('damageError'); error.textContent = '';
+            if (!Number.isSafeInteger(source) || source < 0) { error.textContent = 'ダメージ数は0以上の整数で入力してください。'; return; }
+            if (![leader,friend,skill].every(Number.isInteger) || [leader,friend,skill].some(rate => rate < 0 || rate > 100)) { error.textContent = '各軽減率は0〜100%の整数で入力してください。'; return; }
+            const remainingRate = (1-leader/100)*(1-friend/100)*(1-skill/100);
+            if (reverse && remainingRate === 0) { error.textContent = '軽減率の合計でダメージが0になるため、敵のダメージを逆算できません。'; return; }
+            const result = reverse ? Math.ceil(source/remainingRate) : Math.floor(source*remainingRate);
+            document.getElementById('damageResultTitle').textContent = reverse ? '敵のダメージ' : '最終的に受けるダメージ';
+            document.getElementById('damageResult').textContent = result.toLocaleString('ja-JP') + ' ダメージ';
+        }
+        function updateDamageMode() {
+            const reverse = document.getElementById('damageMode').value === 'reverse';
+            document.getElementById('forwardDamageField').hidden = reverse;
+            document.getElementById('reverseDamageField').hidden = !reverse;
+            calculateDamage();
+        }
+        document.getElementById('damageMode').addEventListener('change', updateDamageMode);
+        for (const id of ['enemyDamage','receivedDamage','leaderReduction','friendReduction','skillReduction']) {
+            document.getElementById(id).addEventListener('input', calculateDamage);
+            document.getElementById(id).addEventListener('change', calculateDamage);
+        }
+        calculateDamage();
         const panelTabs = Array.from(document.querySelectorAll("[role=tab]"));
         function activatePanel(tab) {
             for (const item of panelTabs) {
